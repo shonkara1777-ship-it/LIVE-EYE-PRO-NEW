@@ -1,5 +1,5 @@
 
-name: Build LIVE EYE PRO
+name: Build LIVE EYE PRO FIX3
 
 on:
   workflow_dispatch:
@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
       - name: Setup Java 17
@@ -29,22 +29,23 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Extract FIX2 project
+      - name: Extract FIX3 Project
         run: |
-          unzip -o LIVE-EYE-PRO-REBUILT-JVM17-FIX2.zip -d extracted
+          unzip -o LIVE-EYE-PRO-KOTLIN-FIX3.zip -d extracted
 
-      - name: Verify project
+      - name: Verify Android Project
         run: |
-          test -f extracted/LIVE-EYE-PRO-REBUILT/app/build.gradle
+          find extracted -name settings.gradle -o -name settings.gradle.kts
           test -f extracted/LIVE-EYE-PRO-REBUILT/settings.gradle
+          test -f extracted/LIVE-EYE-PRO-REBUILT/app/build.gradle
 
-      - name: Build APK
+      - name: Build Android APK
         run: |
           gradle -p extracted/LIVE-EYE-PRO-REBUILT assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: LIVE-EYE-PRO-APK
+          name: LIVE-EYE-PRO-FIX3-APK
           path: extracted/LIVE-EYE-PRO-REBUILT/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error

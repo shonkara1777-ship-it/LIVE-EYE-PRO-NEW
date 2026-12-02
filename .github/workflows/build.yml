@@ -1,11 +1,9 @@
-
 name: Build LIVE EYE PRO APK
 
 on:
   workflow_dispatch:
   push:
-    branches:
-      - main
+    branches: [ main ]
 
 permissions:
   contents: read
@@ -13,9 +11,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
+      - name: Checkout project
         uses: actions/checkout@v4
 
       - name: Setup Java 17
@@ -29,51 +26,13 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Extract and locate project
-        shell: bash
-        run: |
-          set -e
-
-          PROJECT_DIR=""
-
-          if find . -maxdepth 2 -name settings.gradle -o -name settings.gradle.kts | grep -q .; then
-            PROJECT_DIR="."
-          else
-            ZIP_FILE=$(find . -type f -name '*.zip' | head -n 1)
-
-            if [ -z "$ZIP_FILE" ]; then
-              echo "ERROR: No project ZIP found in repository"
-              exit 1
-            fi
-
-            mkdir -p extracted
-            unzip -oq "$ZIP_FILE" -d extracted
-
-            SETTINGS=$(find extracted -type f \( -name settings.gradle -o -name settings.gradle.kts \) | head -n 1)
-
-            if [ -z "$SETTINGS" ]; then
-              echo "ERROR: Gradle settings file not found"
-              exit 1
-            fi
-
-            PROJECT_DIR=$(dirname "$SETTINGS")
-          fi
-
-          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
-          echo "Project found at: $PROJECT_DIR"
-
-      - name: Build APK
-        run: |
-          gradle -p "$PROJECT_DIR" assembleDebug
-
-      - name: Prepare APK
-        run: |
-          APK=$(find "$PROJECT_DIR" -type f -path '*/build/outputs/apk/debug/*.apk' | head -n 1)
-          test -n "$APK"
-          cp "$APK" LIVE-EYE-PRO-APK.apk
+      - name: Build debug APK
+        working-directory: LIVE-EYE-PRO-REBUILT
+        run: gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: LIVE-EYE-PRO-APK
-          path: LIVE-EYE-PRO-APK.apk
+          path: LIVE-EYE-PRO-REBUILT/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error

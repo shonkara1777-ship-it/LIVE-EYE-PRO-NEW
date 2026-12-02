@@ -1,5 +1,5 @@
 
-name: Build LIVE EYE PRO FIX3
+name: Build LIVE EYE PRO FIX4
 
 on:
   workflow_dispatch:
@@ -24,28 +24,29 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Gradle
+      - name: Setup Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Extract FIX3 Project
+      - name: Extract FIX4 Project
         run: |
-          unzip -o LIVE-EYE-PRO-KOTLIN-FIX3.zip -d extracted
+          unzip -o LIVE-EYE-PRO-COLOR-ROIS-FIX4.zip -d extracted
 
-      - name: Verify Android Project
+      - name: Verify Project Files
         run: |
-          find extracted -name settings.gradle -o -name settings.gradle.kts
           test -f extracted/LIVE-EYE-PRO-REBUILT/settings.gradle
           test -f extracted/LIVE-EYE-PRO-REBUILT/app/build.gradle
+          test -f extracted/LIVE-EYE-PRO-REBUILT/app/src/main/java/com/shonkara/liveeye/LiveEyeService.kt
+          test -f extracted/LIVE-EYE-PRO-REBUILT/app/src/main/java/com/shonkara/liveeye/SensorOverlay.kt
 
-      - name: Build Android APK
+      - name: Build Debug APK
         run: |
-          gradle -p extracted/LIVE-EYE-PRO-REBUILT assembleDebug
+          gradle -p extracted/LIVE-EYE-PRO-REBUILT assembleDebug --stacktrace
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: LIVE-EYE-PRO-FIX3-APK
+          name: LIVE-EYE-PRO-FIX4-APK
           path: extracted/LIVE-EYE-PRO-REBUILT/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error

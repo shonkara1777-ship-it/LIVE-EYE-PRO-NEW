@@ -1,5 +1,5 @@
 
-name: Build LIVE EYE PRO FIX4
+name: Build LIVE EYE PRO APK
 
 on:
   workflow_dispatch:
@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout Repository
+      - name: Download project
         uses: actions/checkout@v4
 
       - name: Setup Java 17
@@ -24,29 +24,16 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Gradle 8.9
+      - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Extract FIX4 Project
-        run: |
-          unzip -o LIVE-EYE-PRO-COLOR-ROIS-FIX4.zip -d extracted
-
-      - name: Verify Project Files
-        run: |
-          test -f extracted/LIVE-EYE-PRO-REBUILT/settings.gradle
-          test -f extracted/LIVE-EYE-PRO-REBUILT/app/build.gradle
-          test -f extracted/LIVE-EYE-PRO-REBUILT/app/src/main/java/com/shonkara/liveeye/LiveEyeService.kt
-          test -f extracted/LIVE-EYE-PRO-REBUILT/app/src/main/java/com/shonkara/liveeye/SensorOverlay.kt
-
-      - name: Build Debug APK
-        run: |
-          gradle -p extracted/LIVE-EYE-PRO-REBUILT assembleDebug --stacktrace
+      - name: Build APK
+        run: gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: LIVE-EYE-PRO-FIX4-APK
-          path: extracted/LIVE-EYE-PRO-REBUILT/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
+          name: LIVE-EYE-PRO-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
